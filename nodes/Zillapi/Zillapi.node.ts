@@ -188,21 +188,29 @@ export class Zillapi implements INodeType {
 						name: 'Search',
 						value: 'search',
 						description:
-							'Search for sale, for rent or sold listings by location or bounding box (1 credit per result)',
+							'Search for sale, for rent or sold listings by bounding box (1 credit per result)',
 						action: 'Search listings',
 					},
 				],
 				default: 'search',
 			},
 			{
-				displayName: 'Location',
+				displayName:
+					'Bounding Box is required: add it under Filters. Location is only a label and does not set the search area.',
+				name: 'bboxNotice',
+				type: 'notice',
+				displayOptions: { show: { resource: ['listing'], operation: ['search'] } },
+				default: '',
+			},
+			{
+				displayName: 'Location (Label Only)',
 				name: 'location',
 				type: 'string',
 				displayOptions: { show: { resource: ['listing'], operation: ['search'] } },
 				default: '',
 				placeholder: 'Austin, TX or 78704',
 				description:
-					'City, ZIP or neighborhood string. Leave empty only when a bounding box is set in Filters.',
+					'Optional label, such as a city, ZIP or neighborhood. It does not set the search area.',
 			},
 			{
 				displayName: 'Status',
@@ -268,7 +276,7 @@ export class Zillapi implements INodeType {
 						type: 'string',
 						default: '',
 						placeholder: '-97.85,30.20,-97.65,30.35',
-						description: 'Alternative to Location: "west,south,east,north" in decimal degrees',
+						description: 'Required. "west,south,east,north" in decimal degrees.',
 					},
 					{
 						displayName: 'Days on Zillow',
@@ -409,10 +417,10 @@ export class Zillapi implements INodeType {
 					for (const [key, value] of Object.entries(filters)) {
 						if (value !== '' && value !== 0 && value !== undefined) qs[key] = value;
 					}
-					if (!qs.location && !qs.bbox) {
+					if (!String(qs.bbox ?? '').trim()) {
 						throw new NodeOperationError(
 							this.getNode(),
-							'Provide a Location or a Bounding Box filter',
+							'Bounding Box is required: add it under Filters as "west,south,east,north". Location is only a label.',
 							{ itemIndex: i },
 						);
 					}

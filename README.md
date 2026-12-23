@@ -32,7 +32,7 @@ The credential test uses the free account endpoint and consumes no credits.
 | **Get by Zpid** | Full property record from a numeric Zillow property ID | 1 |
 | **Get Zestimate** | Just the Zestimate, rent Zestimate, tax assessed value and last sold price | 1 |
 | **Get Sub-Resource** | One slice of a record: photos, price history, tax history, schools, nearby, agent, open houses or facts | 1 |
-| **Search Listings** | For sale, for rent or sold listings by location or bounding box with filters | 1 per result |
+| **Search Listings** | For sale, for rent or sold listings by bounding box (required; Location is only a label) with filters | 1 per result |
 | **Get Profile / Get Usage** | Account plan, credit balance and usage | Free |
 
 A lookup or search with no match costs 1 credit; other failed calls are free. Search credits scale with results returned, so keep **Max Results** tight.
