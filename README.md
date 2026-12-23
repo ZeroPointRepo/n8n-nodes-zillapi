@@ -15,33 +15,53 @@ Follow the [installation guide for community nodes](https://docs.n8n.io/integrat
 
 ## Credentials
 
-You need a Zillapi API key (starts with `zk_`):
+The node authenticates with a ZillAPI API key (it starts with `zk_`), sent as a bearer token:
 
-1. Create an account at [zillapi.com/signup](https://zillapi.com/signup/): 100 free credits, no card required. Plans and current prices: [zillapi.com/pricing](https://zillapi.com/pricing/).
-2. Copy your API key from the dashboard.
+1. Create an account at [zillapi.com/signup](https://zillapi.com/signup/). Plans and current prices: [zillapi.com/pricing](https://zillapi.com/pricing/).
+2. Create an API key in the dashboard at [zillapi.com/app/keys](https://zillapi.com/app/keys).
 3. In n8n, create a **Zillapi API** credential and paste the key.
 
-The credential test uses the free account endpoint and consumes no credits.
+n8n tests the credential with a call to the account endpoint (`GET /v1/me`).
 
 ## Operations
 
-| Operation | What it does | Credits |
+| Resource | Operation | What it does |
 |---|---|---|
-| **Get by Address** | Full property record (200+ fields) from a US street address | 3 |
-| **Get by URL** | Full property record from a pasted zillow.com link | 1 per record |
-| **Get by Zpid** | Full property record from a numeric Zillow property ID | 1 |
-| **Get Zestimate** | Just the Zestimate, rent Zestimate, tax assessed value and last sold price | 1 |
-| **Get Sub-Resource** | One slice of a record: photos, price history, tax history, schools, nearby, agent, open houses or facts | 1 |
-| **Search Listings** | For sale, for rent or sold listings by bounding box (required; Location is only a label) with filters | 1 per result |
-| **Get Profile / Get Usage** | Account plan, credit balance and usage | Free |
+| Property | **Get by Address** | Full property record from a US street address |
+| Property | **Get by URL** | Full property record from a pasted zillow.com link |
+| Property | **Get by Zpid** | Full property record from a numeric Zillow property ID |
+| Property | **Get Zestimate** | Just the Zestimate, rent Zestimate, tax assessed value and last sold price |
+| Property | **Get Sub-Resource** | One slice of a record: photos, price history, tax history, schools, nearby, agent, open houses or facts |
+| Listing | **Search** | For sale, for rent or sold listings in a bounding box, with filters |
+| Account | **Get Profile / Get Usage** | Account plan, credit balance and usage |
 
-A lookup or search with no match costs 1 credit; other failed calls are free. Search credits scale with results returned, so keep **Max Results** tight.
+The lookup operations accept a **Fields** option (comma-separated dotted paths like `zpid,price,zestimate,address.streetAddress`) that returns only those fields instead of the full record.
 
-The lookup operations accept a **Fields** option (comma-separated dotted paths like `zpid,price,zestimate,address.streetAddress`) to shrink the 200+ field record to just the slice you need.
+## Credits
+
+Each operation uses credits from your ZillAPI plan; current costs are on [zillapi.com/pricing](https://zillapi.com/pricing/). A lookup or search with no match costs 1 credit; other failed calls are free. Search uses more credits as it returns more listings, so keep **Max Results** tight.
+
+## Usage
+
+- Every operation returns the API's JSON response as one item: `{ "data": ..., "request_id": "..." }`. Search also returns `meta.count`.
+- **Search needs a bounding box.** Set **Filters > Bounding Box** to `west,south,east,north` in decimal degrees, for example `-97.85,30.20,-97.65,30.35` for central Austin. You can read the bounds from a Zillow map URL or draw them with a tool such as [bboxfinder.com](https://bboxfinder.com/). **Location** is only a label: on its own it doesn't set the search area, and the node stops with an error before calling the API.
+- To process one listing per item, add n8n's **Split Out** node after **Search** and split out the `data` field.
+- Lookups and searches fetch live data, so a call can take several seconds.
+- With **Settings > On Error > Continue**, a failed item returns `{ "error": "..." }` and the remaining items still run.
+
+## Example workflows
+
+**1. Value one property.** Add a Zillapi node, choose **Property > Get by Address** and enter a US street address with city and state. The Zestimate is in `data.zestimate`. To fetch only the valuation, use **Get by Zpid** or **Get Zestimate** with the `zpid` from an earlier result.
+
+**2. Value the listings in an area.** Import [`examples/search-then-zestimate.json`](examples/search-then-zestimate.json) (in n8n: **Workflows > Import from File**), then select your Zillapi credential in both Zillapi nodes. It runs:
+
+1. **Search** for-sale listings in a bounding box (Max Results 5).
+2. **Split Out** the `data` field, giving one item per listing.
+3. **Get Zestimate** for each listing, using `{{ $json.zpid }}`.
 
 ## Compatibility
 
-Requires n8n version 1.0 or later and Node.js 18.10+.
+Requires n8n 1.85.0 or later.
 
 ## Resources
 

@@ -90,7 +90,10 @@ test('the editor says bbox is required and location is only a label', () => {
 	assert.equal(field('bboxNotice')?.type, 'notice');
 	const bbox = field('listingFilters').options.find((o) => o.name === 'bbox');
 	assert.match(bbox.description, /^Required/);
-	assert.doesNotMatch(JSON.stringify(searchFields), /Alternative to Location|location or bounding box/i);
+	assert.doesNotMatch(
+		JSON.stringify(searchFields),
+		/Alternative to Location|location or bounding box/i,
+	);
 });
 
 test('workflows saved with 0.1.2 keep their values and raise no editor issue', () => {
@@ -109,12 +112,19 @@ test('workflows saved with 0.1.2 keep their values and raise no editor issue', (
 		parameters,
 	};
 	const loaded = NodeHelpers.getNodeParameters(
-		description.properties, parameters, true, false, node, description,
+		description.properties,
+		parameters,
+		true,
+		false,
+		node,
+		description,
 	);
 	assert.equal(loaded.location, 'Austin, TX');
 	assert.deepEqual(loaded.listingFilters, { bbox: BBOX, beds_min: 3 });
 	const issues = NodeHelpers.getNodeParametersIssues(
-		description.properties, { ...node, parameters: loaded }, description,
+		description.properties,
+		{ ...node, parameters: loaded },
+		description,
 	);
 	assert.equal(issues, null);
 });

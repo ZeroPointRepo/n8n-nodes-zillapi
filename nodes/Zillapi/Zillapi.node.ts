@@ -5,8 +5,9 @@ import type {
 	INodeType,
 	INodeTypeDescription,
 	IHttpRequestOptions,
+	JsonObject,
 } from 'n8n-workflow';
-import { NodeOperationError } from 'n8n-workflow';
+import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
 const BASE_URL = 'https://api.zillapi.com/v1';
 
@@ -14,7 +15,7 @@ export class Zillapi implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Zillapi',
 		name: 'zillapi',
-		icon: 'file:zillapi.svg',
+		icon: { light: 'file:zillapi.svg', dark: 'file:zillapi.svg' },
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"] + ": " + $parameter["resource"]}}',
@@ -23,8 +24,8 @@ export class Zillapi implements INodeType {
 		defaults: {
 			name: 'Zillapi',
 		},
-		inputs: ['main'],
-		outputs: ['main'],
+		inputs: [NodeConnectionTypes.Main],
+		outputs: [NodeConnectionTypes.Main],
 		usableAsTool: true,
 		credentials: [
 			{
@@ -57,33 +58,33 @@ export class Zillapi implements INodeType {
 					{
 						name: 'Get by Address',
 						value: 'getByAddress',
-						description: 'Full property record from a US street address (3 credits)',
+						description: 'Full property record from a US street address',
 						action: 'Get a property by address',
 					},
 					{
 						name: 'Get by URL',
 						value: 'getByUrl',
-						description: 'Full property record from a zillow.com link (1 credit per record)',
+						description: 'Full property record from a zillow.com link',
 						action: 'Get a property by zillow com URL',
 					},
 					{
 						name: 'Get by Zpid',
 						value: 'getByZpid',
-						description: 'Full property record from a numeric Zillow property ID (1 credit)',
+						description: 'Full property record from a numeric Zillow property ID',
 						action: 'Get a property by zpid',
 					},
 					{
 						name: 'Get Sub-Resource',
 						value: 'getSubResource',
 						description:
-							'One slice of a property record: photos, price history, tax history, schools, nearby, agent, open houses or facts (1 credit)',
+							'One slice of a property record: photos, price history, tax history, schools, nearby, agent, open houses or facts',
 						action: 'Get a property sub resource',
 					},
 					{
 						name: 'Get Zestimate',
 						value: 'getZestimate',
 						description:
-							'Just the Zestimate, rent Zestimate, tax assessed value and last sold price (1 credit)',
+							'Just the Zestimate, rent Zestimate, tax assessed value and last sold price',
 						action: 'Get a property zestimate',
 					},
 				],
@@ -159,7 +160,7 @@ export class Zillapi implements INodeType {
 						default: '',
 						placeholder: 'zpid,price,zestimate,address.streetAddress',
 						description:
-							'Comma-separated dotted-path projection to shrink the 200+ field record to just the slice you need',
+							'Comma-separated dotted paths. Returns only these fields instead of the full record.',
 					},
 					{
 						displayName: 'Listing Status',
@@ -187,8 +188,7 @@ export class Zillapi implements INodeType {
 					{
 						name: 'Search',
 						value: 'search',
-						description:
-							'Search for sale, for rent or sold listings by bounding box (1 credit per result)',
+						description: 'Search for sale, for rent or sold listings by bounding box',
 						action: 'Search listings',
 					},
 				],
@@ -232,7 +232,7 @@ export class Zillapi implements INodeType {
 				displayOptions: { show: { resource: ['listing'], operation: ['search'] } },
 				default: 10,
 				description:
-					'Cap on returned listings (max 50). Every returned listing costs one credit, so keep this tight.',
+					'Cap on returned listings (max 50). Returning more listings uses more credits (see https://zillapi.com/pricing/).',
 			},
 			{
 				displayName: 'Filters',
@@ -360,13 +360,13 @@ export class Zillapi implements INodeType {
 					{
 						name: 'Get Profile',
 						value: 'getMe',
-						description: 'Account profile and plan (free)',
+						description: 'Account profile and plan',
 						action: 'Get the account profile',
 					},
 					{
 						name: 'Get Usage',
 						value: 'getUsage',
-						description: 'Credit balance and usage (free)',
+						description: 'Credit balance and usage',
 						action: 'Get account usage',
 					},
 				],
@@ -459,7 +459,10 @@ export class Zillapi implements INodeType {
 					});
 					continue;
 				}
-				throw error;
+				if (error instanceof NodeOperationError) {
+					throw new NodeOperationError(this.getNode(), error, { itemIndex: i });
+				}
+				throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i });
 			}
 		}
 
