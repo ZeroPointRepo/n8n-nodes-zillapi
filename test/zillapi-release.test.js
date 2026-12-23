@@ -163,7 +163,16 @@ test('README: NF wording, pricing link, no stale claims', () => {
 	]) {
 		assert.ok(readme.includes(heading), heading);
 	}
-	assert.match(readme, /Requires n8n 1\.85\.0 or later\./);
+	assert.match(readme, /Requires n8n 1\.85\.0 or later \(from version 0\.2\.0 of this node\)\./);
+});
+
+test('account operations describe what each endpoint returns', () => {
+	const ops = description.properties.find(
+		(p) => p.name === 'operation' && p.displayOptions?.show?.resource?.includes('account'),
+	).options;
+	const desc = Object.fromEntries(ops.map((o) => [o.value, o.description]));
+	assert.equal(desc.getMe, 'Account profile, plan and credit balance');
+	assert.equal(desc.getUsage, 'Recent usage records');
 });
 
 test('package metadata meets the verification rules', () => {

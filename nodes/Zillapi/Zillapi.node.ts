@@ -360,13 +360,13 @@ export class Zillapi implements INodeType {
 					{
 						name: 'Get Profile',
 						value: 'getMe',
-						description: 'Account profile and plan',
+						description: 'Account profile, plan and credit balance',
 						action: 'Get the account profile',
 					},
 					{
 						name: 'Get Usage',
 						value: 'getUsage',
-						description: 'Credit balance and usage',
+						description: 'Recent usage records',
 						action: 'Get account usage',
 					},
 				],

@@ -61,7 +61,7 @@ Each operation uses credits from your ZillAPI plan; current costs are on [zillap
 
 ## Compatibility
 
-Requires n8n 1.85.0 or later.
+Requires n8n 1.85.0 or later (from version 0.2.0 of this node). On older n8n, use version 0.1.2.
 
 ## Resources
 
