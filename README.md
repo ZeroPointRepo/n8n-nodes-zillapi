@@ -35,7 +35,7 @@ The credential test uses the free account endpoint and consumes no credits.
 | **Search Listings** | For sale, for rent or sold listings by location or bounding box with filters | 1 per result |
 | **Get Profile / Get Usage** | Account plan, credit balance and usage | Free |
 
-Failed calls are never charged. Search credits scale with results returned, so keep **Max Results** tight.
+A lookup or search with no match costs 1 credit; other failed calls are free. Search credits scale with results returned, so keep **Max Results** tight.
 
 The lookup operations accept a **Fields** option (comma-separated dotted paths like `zpid,price,zestimate,address.streetAddress`) to shrink the 200+ field record to just the slice you need.
 
