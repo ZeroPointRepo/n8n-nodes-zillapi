@@ -1,0 +1,103 @@
+{
+  "name": "ZillAPI: Zestimates for the listings in an area",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "00000000-0000-0000-0000-000000000001",
+      "name": "When clicking 'Execute workflow'",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "listing",
+        "operation": "search",
+        "listingStatus": "for_sale",
+        "maxItems": 5,
+        "listingFilters": {
+          "bbox": "-97.85,30.20,-97.65,30.35"
+        }
+      },
+      "id": "00000000-0000-0000-0000-000000000002",
+      "name": "Search listings",
+      "type": "n8n-nodes-zillapi.zillapi",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "data",
+        "options": {}
+      },
+      "id": "00000000-0000-0000-0000-000000000003",
+      "name": "One item per listing",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "property",
+        "operation": "getZestimate",
+        "zpid": "={{ $json.zpid }}"
+      },
+      "id": "00000000-0000-0000-0000-000000000004",
+      "name": "Get Zestimate",
+      "type": "n8n-nodes-zillapi.zillapi",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "When clicking 'Execute workflow'": {
+      "main": [
+        [
+          {
+            "node": "Search listings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search listings": {
+      "main": [
+        [
+          {
+            "node": "One item per listing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One item per listing": {
+      "main": [
+        [
+          {
+            "node": "Get Zestimate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

@@ -1,6 +1,7 @@
 import type {
 	IAuthenticateGeneric,
 	ICredentialTestRequest,
+	Icon,
 	ICredentialType,
 	INodeProperties,
 } from 'n8n-workflow';
@@ -9,6 +10,11 @@ export class ZillapiApi implements ICredentialType {
 	name = 'zillapiApi';
 
 	displayName = 'Zillapi API';
+
+	icon: Icon = {
+		light: 'file:../nodes/Zillapi/zillapi.svg',
+		dark: 'file:../nodes/Zillapi/zillapi.svg',
+	};
 
 	documentationUrl = 'https://zillapi.com/app/keys';
 
@@ -22,7 +28,7 @@ export class ZillapiApi implements ICredentialType {
 			required: true,
 			placeholder: 'zk_...',
 			description:
-				'Your Zillapi API key (starts with "zk_"). Sign up at https://zillapi.com/signup (100 free credits, no card required), then create a key at https://zillapi.com/app/keys.',
+				'Your ZillAPI API key (starts with "zk_"). Sign up at https://zillapi.com/signup, then create a key at https://zillapi.com/app/keys. Plans: https://zillapi.com/pricing/',
 		},
 	];
 
